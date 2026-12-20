@@ -35,8 +35,14 @@ class Navigation
      */
     public static function primary(): array
     {
+        $labels = [
+            'alur' => 'Alur Kemitraan',
+            'project' => 'Project',
+            'mitra' => 'Mitra',
+        ];
+
         return array_map(fn (array $section): array => [
-            'label' => ['profil' => 'Profil Biro', 'pilar' => 'Pilar Kolaborasi', 'layanan' => 'Layanan Bisnis', 'alur' => 'Alur Kemitraan', 'proyek' => 'Proyek & Mitra', 'dokumen' => 'Dokumen & FAQ'][$section['key']],
+            'label' => $labels[$section['key']] ?? $section['label'],
             'match' => $section['key'].'.',
         ], array_values(array_filter(self::sections(), fn (array $section): bool => $section['key'] !== 'informasi')));
     }
@@ -61,11 +67,6 @@ class Navigation
     public static function children(string $key): array
     {
         $children = self::find($key)['children'] ?? [];
-        if ($key === 'dokumen') {
-            $children = array_merge($children, array_map(fn (array $child): array => [
-                ...$child, 'route' => 'informasi.'.$child['slug'], 'group' => 'Informasi & Bantuan',
-            ], self::find('informasi')['children']));
-        }
         $groups = [
             'profil' => [
                 'Profil' => ['tentang-biro', 'visi-misi', 'tugas-fungsi'],
@@ -75,10 +76,6 @@ class Navigation
             'informasi' => [
                 'Kabar Biro' => ['pengumuman', 'agenda'],
                 'Bantuan' => ['faq', 'bantuan'],
-            ],
-            'dokumen' => [
-                'Perjanjian' => ['mou-pks'],
-                'Panduan & Formulir' => ['panduan', 'formulir'],
             ],
         ];
 
@@ -101,7 +98,7 @@ class Navigation
     {
         [$sectionKey, $slug] = array_pad(explode('.', $routeName), 2, null);
 
-        if ($slug === null) {
+        if ($slug === null || $slug === 'index') {
             return self::find($sectionKey)['label'] ?? null;
         }
 

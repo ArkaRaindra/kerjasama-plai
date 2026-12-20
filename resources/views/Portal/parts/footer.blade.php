@@ -5,8 +5,8 @@
     $contact = \App\Content\Kerjasama::contact();
 
     $footerGroups = [
-        ['Kolaborasi', ['pilar.riset-terapan', 'pilar.magang-studi-independen', 'layanan.index', 'proyek.mitra']],
-        ['Kemitraan', ['alur.prosedur', 'alur.persyaratan', 'alur.legalitas-hki', 'dokumen.index']],
+        ['Kolaborasi', ['alur.pengajuan', 'project.index', 'mitra.index']],
+        ['Informasi', ['informasi.agenda', 'informasi.pengumuman', 'informasi.faq', 'informasi.bantuan']],
     ];
 @endphp
 
@@ -74,11 +74,11 @@
             class="mx-auto flex w-full max-w-[1184px] flex-col items-center justify-between gap-2 px-4 text-[14px] leading-[18px] text-white/70 sm:flex-row sm:px-6 lg:px-12">
             <p>&copy; {{ $year }} Biro Bisnis dan Kerja Sama PLAI BMD.</p>
             <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
-                <a href="{{ route('profil.kontak') }}" class="transition-colors hover:text-white">Kontak</a>
+                <a href="{{ route('alur.pengajuan') }}" class="transition-colors hover:text-white">Kontak</a>
                 <span class="text-white/30">/</span>
                 <a href="{{ route('informasi.faq') }}" class="transition-colors hover:text-white">FAQ</a>
                 <span class="text-white/30">/</span>
-                <a href="{{ route('dokumen.index') }}" class="transition-colors hover:text-white">Dokumen</a>
+                <a href="{{ route('informasi.bantuan') }}" class="transition-colors hover:text-white">Bantuan</a>
             </div>
         </div>
     </div>

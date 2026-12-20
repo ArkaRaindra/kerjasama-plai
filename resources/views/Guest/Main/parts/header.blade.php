@@ -17,7 +17,7 @@
                 <a href="https://plai.ac.id" target="_blank" rel="noopener"
                     class="hover:text-[#A82B1B] dark:hover:text-[#FFBA40]">Portal Utama plai.ac.id</a>
                 <span class="text-[#C5CED6] dark:text-[#1E3A52]">|</span>
-                @if (\App\Content\Kerjasama::contact()['email'])<a href="mailto:{{ \App\Content\Kerjasama::contact()['email'] }}" class="hover:text-[#A82B1B] dark:hover:text-[#FFBA40]">{{ \App\Content\Kerjasama::contact()['email'] }}</a>@else<a href="{{ route('profil.kontak') }}">Kontak Sekretariat</a>@endif
+                @if (\App\Content\Kerjasama::contact()['email'])<a href="mailto:{{ \App\Content\Kerjasama::contact()['email'] }}" class="hover:text-[#A82B1B] dark:hover:text-[#FFBA40]">{{ \App\Content\Kerjasama::contact()['email'] }}</a>@else<a href="{{ route('alur.pengajuan') }}">Kontak Sekretariat</a>@endif
             </div>
         </div>
     </div>
@@ -40,7 +40,6 @@
                     @php
                         $isActive = str_starts_with($current, $item['match']);
                         $sectionKey = rtrim($item['match'], '.');
-                        $isActive = $isActive || ($sectionKey === 'dokumen' && str_starts_with($current, 'informasi.'));
                         $children = Navigation::children($sectionKey);
                         $lastGroup = null;
                     @endphp
@@ -115,7 +114,6 @@
                     @php
                         $isActive = str_starts_with($current, $item['match']);
                         $sectionKey = rtrim($item['match'], '.');
-                        $isActive = $isActive || ($sectionKey === 'dokumen' && str_starts_with($current, 'informasi.'));
                         $children = Navigation::children($sectionKey);
                         $submenuId = 'bap-submenu-' . $sectionKey;
                         $lastGroup = null;

@@ -3,6 +3,7 @@
 namespace App\Content;
 
 use App\Models\Jabatan;
+use App\Models\Mitra;
 
 /** Public partnership content adapted from the supplied design. */
 final class Kerjasama
@@ -24,27 +25,28 @@ final class Kerjasama
 
     public static function partnerLogos(): array
     {
-        return collect(config('kerjasama.partners', []))
-            ->filter(fn ($partner): bool => is_array($partner)
-                && is_string($partner['name'] ?? null)
-                && trim($partner['name']) !== ''
-                && is_string($partner['image'] ?? null)
-                && is_file(public_path($partner['image'])))
-            ->map(fn (array $partner): array => [
-                'name' => $partner['name'],
-                'image' => asset($partner['image']),
-            ])
+        return Mitra::query()->publik()
+            ->whereNotNull('logo')
+            ->orderBy('urutan')->orderBy('nama')
+            ->get()
+            ->map(fn (Mitra $mitra): ?array => $mitra->logoUrl() ? ['name' => $mitra->nama, 'image' => $mitra->logoUrl()] : null)
+            ->filter()
             ->values()->all();
     }
 
     public static function defaultContact(): array
     {
+        $email = config('kerjasama.emails.kerjasama');
+
         return [
             'logo' => asset('assets/images/logo/BMD-LOGO.webp'),
             'description' => 'Biro Bisnis dan Kerja Sama PLAI BMD menghubungkan keahlian kampus, riset terapan, dan kebutuhan industri untuk membangun kolaborasi yang berdampak.',
             'address' => 'Kampus PLAI BMD, Sleman, D.I. Yogyakarta.',
-            'email' => null, 'phone' => null, 'days' => 'Jam layanan',
-            'hours' => 'Menunggu publikasi sekretariat', 'example' => false,
+            'email' => $email,
+            'email_humas' => config('kerjasama.emails.humas'),
+            'phone' => null, 'days' => 'Jam layanan',
+            'hours' => 'Menunggu publikasi sekretariat',
+            'example' => filled($email) && str_ends_with((string) $email, '@example.ac.id'),
         ];
     }
 
@@ -71,7 +73,29 @@ final class Kerjasama
         ];
     }
 
+    /**
+     * Sections removed from the public navigation. Definitions are kept so
+     * existing CMS records (HalamanBiro) remain readable in the admin panel.
+     */
+    public const HIDDEN_SECTIONS = ['profil', 'pilar', 'layanan', 'dokumen'];
+
     public static function sections(): array
+    {
+        return array_values(array_filter(
+            self::allSections(),
+            fn (array $section): bool => ! in_array($section['key'], self::HIDDEN_SECTIONS, true),
+        ));
+    }
+
+    public static function hiddenSections(): array
+    {
+        return array_values(array_filter(
+            self::allSections(),
+            fn (array $section): bool => in_array($section['key'], self::HIDDEN_SECTIONS, true),
+        ));
+    }
+
+    private static function allSections(): array
     {
         $child = fn ($slug, $label, $summary) => compact('slug', 'label', 'summary');
 
@@ -92,10 +116,8 @@ final class Kerjasama
                 $child('legalitas-hki', 'Legalitas, HKI & Kerahasiaan', 'Pokok kesepakatan untuk dibahas sebelum kegiatan berjalan.'),
                 $child('pengajuan', 'Ajukan Kolaborasi', 'Sampaikan profil organisasi dan kebutuhan kolaborasi.'),
             ]],
-            ['key' => 'proyek', 'label' => 'Proyek & Mitra', 'summary' => 'Ruang publikasi implementasi, hasil kolaborasi, dan jejaring kemitraan.', 'children' => [
-                $child('studi-kasus', 'Studi Kasus & Hasil Nyata', 'Portofolio dan dampak proyek setelah data diverifikasi.'),
-                $child('mitra', 'Direktori Mitra', 'Informasi mitra dan ruang lingkup kerja sama yang disetujui untuk publikasi.'),
-            ]],
+            ['key' => 'project', 'label' => 'Project', 'summary' => 'Implementasi, tahapan, dan luaran kerja sama yang telah dipublikasikan.', 'children' => []],
+            ['key' => 'mitra', 'label' => 'Mitra Kerja Sama', 'summary' => 'Direktori mitra dengan kerja sama resmi yang telah disetujui untuk publikasi.', 'children' => []],
             ['key' => 'dokumen', 'label' => 'Dokumen', 'summary' => 'Pusat panduan, format pengajuan, dan dokumen kerja sama.', 'children' => [
                 $child('panduan', 'Panduan Kerja Sama', 'Rujukan alur serta persyaratan kemitraan.'),
                 $child('formulir', 'Formulir & Format Proposal', 'Berkas untuk menyiapkan usulan kolaborasi.'),
@@ -166,7 +188,7 @@ final class Kerjasama
     public static function page(string $key, bool $managed = true): ?array
     {
         [$sectionKey, $slug] = array_pad(explode('.', $key, 2), 2, '');
-        $section = collect(self::sections())->firstWhere('key', $sectionKey);
+        $section = collect(self::allSections())->firstWhere('key', $sectionKey);
         $child = collect($section['children'] ?? [])->firstWhere('slug', $slug);
         if (! $child) {
             return null;
@@ -190,14 +212,14 @@ final class Kerjasama
                 'intro' => 'Pembagian tanggung jawab dalam pengelolaan layanan Biro Bisnis dan Kerja Sama.',
                 'members' => Jabatan::listed(Jabatan::STRUKTUR),
                 'empty' => 'Susunan jabatan dan unit kerja akan ditampilkan setelah dipublikasikan oleh biro.',
-                'linkLabel' => 'Lihat Pejabat & Staf', 'linkUrl' => route('profil.pejabat-staf'),
+                'linkLabel' => 'Ajukan Kolaborasi', 'linkUrl' => route('alur.pengajuan'),
             ]],
             'profil.pejabat-staf' => [[
                 'type' => 'team', 'heading' => 'Pimpinan & Tim Biro',
                 'intro' => 'Informasi jabatan, unit kerja, dan peran setiap anggota tim layanan.',
                 'members' => Jabatan::listed(Jabatan::PEJABAT),
                 'empty' => 'Profil pimpinan dan staf akan ditampilkan setelah dipublikasikan oleh biro. Untuk kebutuhan kerja sama, silakan hubungi sekretariat.',
-                'linkLabel' => 'Hubungi Sekretariat', 'linkUrl' => route('profil.kontak'),
+                'linkLabel' => 'Ajukan Kolaborasi', 'linkUrl' => route('alur.pengajuan'),
             ]],
             'alur.prosedur' => [['type' => 'steps', 'heading' => 'Alur Kemitraan Terstruktur & Cepat', 'steps' => self::steps(), 'layout' => 'flow'], self::prose('Jadwal dan Biaya', ['Waktu penelaahan, biaya layanan, serta jadwal pelaksanaan dikonfirmasi berdasarkan lingkup kerja. Tahapan ini merupakan gambaran proses, bukan jaminan penerimaan usulan.'])],
             'alur.persyaratan' => [self::prose('Persiapan Diskusi Awal', ['Siapkan informasi berikut untuk membantu penelaahan kebutuhan. Kelengkapan lanjutan akan dikonfirmasi oleh sekretariat.'], ['Nama serta profil singkat organisasi.', 'Nama PIC, jabatan, email, dan nomor yang dapat dihubungi.', 'Bidang kolaborasi, rumusan masalah, serta target luaran.', 'Periode kegiatan dan gambaran sumber daya atau pembiayaan.', 'Kebutuhan kerahasiaan, penggunaan data, dan pengaturan HKI.'])],
