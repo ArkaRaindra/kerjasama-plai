@@ -23,6 +23,10 @@
 .ks-partnership-hero .hero-stats>div { min-height: 0; padding: 16px; border-radius: 12px; background: #fff; border: 1px solid var(--biro-line); }
 .ks-partnership-hero .hero-stats strong { color: var(--biro-navy); font-size: 25px; }
 .ks-partnership-hero .hero-stats span { color: var(--biro-ink); font-size: 11px; }
+.dark .ks-partnership-hero { background: linear-gradient(135deg, #001526 0%, #021D31 100%); }
+.dark .ks-partnership-hero .hero-label { background: rgba(255,186,64,.18); border-color: rgba(255,186,64,.3); color: #FFBA40; box-shadow: none; }
+.dark .ks-partnership-hero .hero-stats>div { background: #021D31; border-color: var(--biro-line); }
+.dark .ks-benefits>div { background: #021D31; border-color: var(--biro-line); }
 .ks-hero-photo { position: relative; overflow: hidden; margin: 0; aspect-ratio: 480 / 254; border-radius: 18px; background: #003049; box-shadow: 0 24px 45px -28px rgba(0,48,73,.55); }
 .ks-reference-photo { position: absolute; inset: 0; overflow: hidden; }
 /* Frame the unlettered photo area so the image has only one gradient and caption. */

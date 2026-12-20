@@ -207,6 +207,17 @@ class KerjasamaDataTest extends TestCase
         $this->get('/')->assertOk()->assertDontSee('Contoh Mitra Industri Nusantara');
     }
 
+    public function test_home_hero_and_navigation_keep_dark_theme_and_shared_baseline(): void
+    {
+        $css = (string) file_get_contents(public_path('assets/css/kerjasama.css'));
+        $this->assertStringContainsString('.dark .ks-partnership-hero', $css);
+        $this->assertStringContainsString('.dark .ks-partnership-hero .hero-stats>div', $css);
+        $this->assertStringContainsString('.dark .ks-benefits>div', $css);
+
+        $header = (string) file_get_contents(resource_path('views/Guest/Main/parts/header.blade.php'));
+        $this->assertStringContainsString('group relative flex items-center', $header);
+    }
+
     public function test_leaflet_is_bundled_through_npm_and_vite_not_loaded_from_a_cdn(): void
     {
         $package = json_decode((string) file_get_contents(base_path('package.json')), true);

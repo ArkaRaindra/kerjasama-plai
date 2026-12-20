@@ -51,7 +51,7 @@
                             'text-[#3E5160] hover:text-[#A82B1B] dark:text-[#C2C7CC] dark:hover:text-[#FFBA40]' => ! $isActive,
                         ])>{{ $item['label'] }}</a>
                     @else
-                        <div class="group relative">
+                        <div class="group relative flex items-center">
                             <a href="{{ route($sectionKey . '.index') }}" @class([
                                 'inline-flex items-center gap-1 text-[13px] font-medium transition-colors',
                                 'font-semibold text-[#A82B1B] dark:text-[#FFBA40]' => $isActive,
