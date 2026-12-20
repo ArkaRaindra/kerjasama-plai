@@ -1,6 +1,7 @@
 /* Layout additions only: typography, palette, buttons and cards come from the existing theme. */
 .ks-grid { display: grid; gap: 24px; }
 .ks-grid-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ks-grid-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ks-grid-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ks-wide { grid-column: 1 / -1; }
 .ks-section-gap { margin-top: 28px; }
@@ -10,18 +11,19 @@
 .ks-values i { color: var(--biro-gold); font-size: 24px; }
 .ks-values h3 { margin: 10px 0 6px; color: var(--biro-navy); font-size: 15px; font-weight: 700; }
 .ks-values p { color: var(--biro-ink); font-size: 12px; line-height: 1.7; }
-/* Match the supplied hero composition while keeping the site's theme tokens. */
-.ks-partnership-hero { padding: 64px 0 72px; }
+/* Hero and section polish while keeping the site's theme tokens. */
+.ks-partnership-hero { padding: 64px 0 72px; background: linear-gradient(135deg, #F8FAFC 0%, #EDF3F8 100%); }
 .ks-partnership-hero .home-hero-layout { grid-template-columns: minmax(0,1.42fr) minmax(0,1fr); gap: 40px; align-items: start; }
-.ks-partnership-hero .hero-label { background: var(--biro-muted); color: var(--biro-navy); }
+.ks-partnership-hero .hero-label { background: #fff; border: 1px solid var(--biro-line); color: var(--biro-navy); box-shadow: 0 1px 2px rgba(0,48,73,.04); }
 .ks-partnership-hero h1 { margin: 22px 0 24px; font-size: clamp(32px,3.15vw,44px); line-height: 1.17; }
-.ks-partnership-hero .hero-description { font-size: 14px; line-height: 1.85; }
+.ks-partnership-hero .hero-description { font-size: 14px; line-height: 1.85; max-width: 620px; }
 .ks-partnership-hero .hero-actions { margin-top: 26px; }
+.ks-partnership-hero .hero-actions .biro-button { box-shadow: 0 8px 20px -12px rgba(0,48,73,.45); }
 .ks-partnership-hero .hero-stats { margin-top: 48px; gap: 16px; }
-.ks-partnership-hero .hero-stats>div { min-height: 0; padding: 16px; border-radius: 10px; background: var(--biro-muted); }
+.ks-partnership-hero .hero-stats>div { min-height: 0; padding: 16px; border-radius: 12px; background: #fff; border: 1px solid var(--biro-line); }
 .ks-partnership-hero .hero-stats strong { color: var(--biro-navy); font-size: 25px; }
 .ks-partnership-hero .hero-stats span { color: var(--biro-ink); font-size: 11px; }
-.ks-hero-photo { position: relative; overflow: hidden; margin: 0; aspect-ratio: 480 / 254; border-radius: 16px; background: #003049; }
+.ks-hero-photo { position: relative; overflow: hidden; margin: 0; aspect-ratio: 480 / 254; border-radius: 18px; background: #003049; box-shadow: 0 24px 45px -28px rgba(0,48,73,.55); }
 .ks-reference-photo { position: absolute; inset: 0; overflow: hidden; }
 /* Frame the unlettered photo area so the image has only one gradient and caption. */
 .ks-reference-photo img { position: absolute; max-width: none; width: 432%; height: auto; left: -288%; top: -125.98%; }
@@ -29,7 +31,8 @@
 .ks-hero-photo figcaption { position: absolute; z-index: 1; inset: auto 0 0; min-height: 36%; padding: 12px 22px 16px; background: transparent; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
 .ks-hero-photo figcaption strong { display: block; margin-top: 4px; color: white; font-size: clamp(14px,1.35vw,18px); line-height: 1.4; }
 .ks-hero-photo .biro-eyebrow { color: #ECA328; font-size: 9px; }
-.ks-benefits { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 26px; margin-top: 26px; }
+.ks-benefits { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 18px; }
+.ks-benefits>div { padding: 16px; border-radius: 14px; background: #fff; border: 1px solid var(--biro-line); }
 .ks-benefits i { color: var(--biro-navy); font-size: 23px; }
 .ks-benefits h2 { margin-top: 7px; color: var(--biro-navy); font-size: 14px; font-weight: 700; }
 .ks-benefits p { color: var(--biro-ink); font-size: 12px; line-height: 1.6; margin-top: 5px; }
@@ -94,14 +97,17 @@
 @media (max-width: 1023px) {
     .ks-inquiry-layout { grid-template-columns: minmax(0,1fr); gap: 24px; }
 }
+@media (max-width: 1100px) {
+    .ks-grid-four { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 @media (max-width: 767px) {
-    .ks-grid-three,.ks-values { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .ks-grid-three,.ks-grid-four,.ks-values { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .ks-grid-two { grid-template-columns: minmax(0,1fr); }
     .ks-flow { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .ks-downloads>div { flex-wrap: wrap; }
 }
 @media (max-width: 480px) {
-    .ks-grid-three,.ks-flow { grid-template-columns: minmax(0,1fr); }
+    .ks-grid-three,.ks-grid-four,.ks-flow { grid-template-columns: minmax(0,1fr); }
     .ks-grid { gap: 18px; }
     .ks-values { gap: 12px; }
 }
@@ -115,4 +121,13 @@
 }
 @media (max-width: 480px) {
     .ks-partner-logos { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+}
+
+/* Partner map: Leaflet is bundled with Vite; the subtle grid keeps the area
+   usable when map tiles cannot be fetched offline. */
+.ks-mitra-map { width: 100%; height: 420px; border: 1px solid var(--biro-line); border-radius: 18px; overflow: hidden; background-color: var(--biro-muted); background-image: linear-gradient(var(--biro-line) 1px, transparent 1px), linear-gradient(90deg, var(--biro-line) 1px, transparent 1px); background-size: 32px 32px; }
+.ks-mitra-map .leaflet-container { background: transparent; font-family: inherit; }
+.ks-map-note { margin-top: 12px; color: var(--biro-ink); font-size: 12px; line-height: 1.7; }
+@media (max-width: 640px) {
+    .ks-mitra-map { height: 320px; }
 }
