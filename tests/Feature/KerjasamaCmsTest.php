@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Content\Kerjasama;
+use App\Content\KerjasamaCms;
 use App\Filament\Resources\DokumenBiro\DokumenBiroResource;
 use App\Filament\Resources\DokumenBiro\Pages\CreateDokumenBiro;
 use App\Filament\Resources\HelpdeskLaporans\Pages\EditHelpdeskLaporan;
@@ -40,13 +41,19 @@ class KerjasamaCmsTest extends TestCase
         ])->call('create')->assertHasNoFormErrors();
         $document = Dokumen::where('slug', 'mou-pengujian')->sole();
         $this->assertTrue((bool) $document->portal_kerjasama);
+        $this->assertSame(Dokumen::FORMULIR, $document->jenis);
+        $this->get('/dokumen/mou-pks')->assertStatus(301)->assertRedirect(route('home'));
+        $this->get('/dokumen/formulir')->assertStatus(301)->assertRedirect(route('home'));
+
         $document->update(['berkas' => 'dokumen/kerjasama/mou-test.pdf']);
-        $this->get('/dokumen/mou-pks')->assertOk()->assertSee($document->judul)->assertDontSee('/storage/dokumen/kerjasama/mou-test.pdf', false);
-        $this->get('/dokumen/formulir')->assertDontSee($document->judul);
+        $card = collect(Kerjasama::documents())->firstWhere('slug', 'mou-pengujian');
+        $this->assertNotNull($card);
+        $this->assertNull($card['url']);
         Storage::disk('public')->put($document->berkas, '%PDF-test');
-        $this->get('/dokumen/mou-pks')->assertSee('/storage/dokumen/kerjasama/mou-test.pdf', false);
+        $card = collect(Kerjasama::documents())->firstWhere('slug', 'mou-pengujian');
+        $this->assertStringContainsString('/storage/dokumen/kerjasama/mou-test.pdf', $card['url']);
         $document->update(['terbit' => false]);
-        $this->get('/dokumen/mou-pks')->assertDontSee($document->judul);
+        $this->assertNull(collect(Kerjasama::documents())->firstWhere('slug', 'mou-pengujian'));
 
         $legacy = Dokumen::create(['judul' => 'Dokumen portal lama', 'jenis' => Dokumen::PANDUAN, 'terbit' => true]);
         $this->get(DokumenBiroResource::getUrl('edit', ['record' => $legacy]))->assertNotFound();
@@ -71,6 +78,19 @@ class KerjasamaCmsTest extends TestCase
         $this->assertSame('Ruang kerja sama hasil edit', Kerjasama::contact()['address']);
         $this->assertSame([], Kerjasama::documents());
         $this->assertSame(5, Dokumen::where('portal_kerjasama', true)->count());
+    }
+
+    public function test_example_publications_are_hidden_from_public_pages(): void
+    {
+        Publikasi::create([
+            'portal_kerjasama' => true, 'jenis' => 'pengumuman', 'judul' => 'Pengumuman Contoh Publik',
+            'slug' => 'pengumuman-contoh-publik', 'isi' => 'Isi contoh.', 'penulis' => 'Biro',
+            'tanggal' => today(), 'contoh' => true, 'terbit' => true,
+        ]);
+
+        $this->get('/informasi/pengumuman')->assertOk()->assertDontSee('Pengumuman Contoh Publik');
+        $this->get('/informasi/berita/pengumuman-contoh-publik')->assertNotFound();
+        $this->assertSame([], KerjasamaCms::publications('pengumuman'));
     }
 
     public function test_partnership_category_and_existing_ticket_identity_survive_admin_updates(): void

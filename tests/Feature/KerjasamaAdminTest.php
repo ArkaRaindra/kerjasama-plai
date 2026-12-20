@@ -11,6 +11,8 @@ use App\Filament\Resources\HalamanBiro\HalamanBiroResource;
 use App\Filament\Resources\HalamanBiro\Pages\EditHalamanBiro;
 use App\Filament\Resources\HelpdeskLaporans\HelpdeskLaporanResource;
 use App\Filament\Resources\Jabatans\JabatanResource;
+use App\Filament\Resources\Kerjasamas\KerjasamaResource;
+use App\Filament\Resources\Mitras\MitraResource;
 use App\Filament\Resources\PengaturanSitus\Pages\EditPengaturanSitus;
 use App\Filament\Resources\PengaturanSitus\PengaturanSitusResource;
 use App\Filament\Resources\Publikasi\Pages\CreatePublikasi;
@@ -18,18 +20,15 @@ use App\Filament\Resources\Publikasi\Pages\EditPublikasi;
 use App\Filament\Resources\Publikasi\PublikasiResource;
 use App\Filament\Widgets\PertanyaanTerbaru;
 use App\Filament\Widgets\RingkasanBiro;
-use App\Models\Dokumen;
 use App\Models\Faq;
 use App\Models\HalamanBiro;
 use App\Models\PengaturanSitus;
 use App\Models\Publikasi;
 use App\Models\User;
-use Database\Seeders\KerjasamaOrganisasiDemoSeeder;
 use Database\Seeders\KerjasamaPortalSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -62,7 +61,7 @@ class KerjasamaAdminTest extends TestCase
         $this->get(PublikasiResource::getUrl())->assertForbidden();
         $this->loginAdmin();
         $this->get('/admin')->assertOk()->assertSee('Ringkasan Biro');
-        foreach ([PublikasiResource::class, DokumenBiroResource::class, FaqResource::class, HalamanBiroResource::class, PengaturanSitusResource::class, HelpdeskLaporanResource::class, JabatanResource::class] as $resource) {
+        foreach ([PublikasiResource::class, DokumenBiroResource::class, FaqResource::class, HalamanBiroResource::class, PengaturanSitusResource::class, HelpdeskLaporanResource::class, JabatanResource::class, MitraResource::class, KerjasamaResource::class] as $resource) {
             $this->get($resource::getUrl())->assertOk();
         }
         Livewire::test(RingkasanBiro::class)->assertSuccessful()->assertSee('Pengajuan baru');
@@ -112,13 +111,14 @@ class KerjasamaAdminTest extends TestCase
             'judul' => 'Profil biro hasil edit', 'deskripsi' => 'Deskripsi terbaru biro', 'pengantar' => 'Pengantar terbaru dari admin.',
         ])->call('save')->assertHasNoFormErrors();
         $this->assertDatabaseHas('halaman_biros', ['id' => $profile->id, 'judul' => 'Profil biro hasil edit']);
-        $this->get('/profil/tentang-biro')->assertSee('Profil biro hasil edit')->assertSee('Tiga Mandat Utama');
+        $this->get('/profil/tentang-biro')->assertStatus(301)->assertRedirect(route('home'));
         Livewire::test(EditPengaturanSitus::class, ['record' => PengaturanSitus::query()->where('portal_kerjasama', true)->sole()->id])->fillForm([
             'email' => 'sekretariat@example.org', 'email_contoh' => false, 'hari_layanan' => 'Senin–Jumat', 'jam_buka' => '08:30', 'jam_tutup' => '16:30',
         ])->call('save')->assertHasNoFormErrors();
         $this->assertDatabaseHas('pengaturan_situses', ['email' => 'sekretariat@example.org']);
         $this->get('/')->assertSee('mailto:sekretariat@example.org', false)->assertSee('border-t-4 border-[#ECA328] bg-[#003049] pt-16', false);
-        $this->get('/profil/kontak')->assertSee('Inisiasi Diskusi Kolaborasi')->assertSee('sekretariat@example.org');
+        $this->get('/alur/pengajuan')->assertSee('Inisiasi Diskusi Kolaborasi')->assertSee('sekretariat@example.org');
+        $this->get('/alur')->assertSee('Email Biro Kerja Sama')->assertSee('sekretariat@example.org');
     }
 
     public function test_seed_is_repeatable_and_does_not_replace_operator_edits(): void

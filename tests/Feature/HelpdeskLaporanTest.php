@@ -211,6 +211,33 @@ class HelpdeskLaporanTest extends TestCase
         $this->assertSame(5, HelpdeskLaporan::query()->count());
     }
 
+    public function test_lain_lain_category_requires_and_stores_the_other_field(): void
+    {
+        Mail::fake();
+
+        $this->post(route('kemitraan.store'), $this->payload([
+            'kategori' => HelpdeskLaporan::KATEGORI_LAINNYA,
+            'kategori_lainnya' => '',
+        ]))->assertSessionHasErrors('kategori_lainnya');
+        $this->assertDatabaseCount('helpdesk_laporans', 0);
+
+        $this->post(route('kemitraan.store'), $this->payload([
+            'kategori' => HelpdeskLaporan::KATEGORI_LAINNYA,
+            'kategori_lainnya' => 'Konservasi energi kampus',
+        ]))->assertSessionHasNoErrors();
+
+        $laporan = HelpdeskLaporan::query()->sole();
+        $this->assertSame(HelpdeskLaporan::KATEGORI_LAINNYA, $laporan->kategori);
+        $this->assertSame('Konservasi energi kampus', $laporan->kategori_lainnya);
+        $this->assertSame('Lain-lain: Konservasi energi kampus', $laporan->kategoriLabel());
+
+        Mail::assertSent(HelpdeskLaporanDiterima::class, fn (HelpdeskLaporanDiterima $mail): bool => str_contains($mail->render(), 'Lain-lain: Konservasi energi kampus'));
+
+        $admin = \App\Models\User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin)->get('/admin/helpdesk-laporan/'.$laporan->id.'/edit')
+            ->assertOk()->assertSee('Bidang kolaborasi lainnya')->assertSee('Konservasi energi kampus');
+    }
+
     /**
      * @param  array<string, string>  $overrides
      * @return array<string, string>

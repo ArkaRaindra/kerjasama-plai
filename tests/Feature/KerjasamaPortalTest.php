@@ -66,20 +66,21 @@ class KerjasamaPortalTest extends TestCase
     public function test_design_content_uses_local_logos_and_does_not_offer_unavailable_downloads(): void
     {
         $home = $this->get('/')->assertOk();
-        foreach (['Ilustrasi dari mockup', 'Bidang proyek pada mockup'] as $claim) {
+        foreach (['Ilustrasi dari mockup', 'Bidang proyek pada mockup', 'Pusat Unduhan Dokumen Resmi', 'Jejaring kemitraan'] as $claim) {
             $home->assertDontSee($claim);
         }
-        $home->assertSee('75+')->assertSee('100%')->assertSee('Belum tersedia')
+        // The legacy 75+/12/100% hero stats remain until the operator confirms
+        // whether the "99" claim refers to them; see issue report.
+        $home->assertSee('75+')->assertSee('100%')
             ->assertDontSee('data-partner-slider')->assertDontSee('partner-slider.js')->assertDontSee('Jeda animasi logo');
-        $this->assertCount(6, Kerjasama::partnerLogos());
-        foreach (Kerjasama::partnerLogos() as $partner) {
-            $home->assertSee($partner['image']);
-        }
+        $this->assertSame([], Kerjasama::partnerLogos());
+        $home->assertSee('Mitra kerja sama belum dipublikasikan');
+        $home->assertSee('Belum ada project yang dipublikasikan');
         foreach (Kerjasama::documents() as $document) {
             $this->assertNull($document['url']);
         }
-        $this->get('/proyek/mitra')->assertOk()->assertSee('Jejaring Kolaborasi');
-        $this->get('/profil/visi-misi')->assertOk()->assertSee('Visi Biro Bisnis dan Kerja Sama')->assertSee('Misi Biro Bisnis dan Kerja Sama')->assertDontSee('Menata proses kerja dan SOP');
+        $this->get('/profil/visi-misi')->assertStatus(301)->assertRedirect(route('home'));
+        $this->get('/proyek/mitra')->assertStatus(301)->assertRedirect(route('mitra.index'));
     }
 
     public function test_home_links_resolve_and_forms_use_the_partnership_endpoint(): void
@@ -101,5 +102,40 @@ class KerjasamaPortalTest extends TestCase
             $this->get($path)->assertOk();
         }
         $response->assertSee('action="'.route('kemitraan.store').'"', false);
+    }
+
+    public function test_contact_emails_from_config_are_published_and_whatsapp_is_not_used(): void
+    {
+        config()->set('kerjasama.emails.kerjasama', 'kerjasama@plai.test');
+        config()->set('kerjasama.emails.humas', 'humas@plai.test');
+
+        $this->get('/alur')->assertOk()
+            ->assertSee('Email Biro Kerja Sama')
+            ->assertSee('Email Humas')
+            ->assertSee('mailto:kerjasama@plai.test', false)
+            ->assertSee('mailto:humas@plai.test', false)
+            ->assertDontSee('(contoh)')
+            ->assertDontSee('WhatsApp');
+
+        $this->get('/alur/pengajuan')->assertOk()
+            ->assertSee('mailto:kerjasama@plai.test', false)
+            ->assertSee('mailto:humas@plai.test', false)
+            ->assertDontSee('WhatsApp');
+
+        $this->get('/')->assertSee('mailto:kerjasama@plai.test', false)->assertDontSee('WhatsApp');
+    }
+
+    public function test_placeholder_email_is_marked_as_example_and_missing_email_is_not_shown(): void
+    {
+        config()->set('kerjasama.emails.kerjasama', 'kerja-sama@example.ac.id');
+        config()->set('kerjasama.emails.humas', null);
+
+        $contact = Kerjasama::contact();
+        $this->assertTrue($contact['example']);
+        $this->get('/alur')->assertOk()->assertSee('(contoh)')->assertSee('Belum dipublikasikan.');
+
+        config()->set('kerjasama.emails.kerjasama', null);
+        $this->assertNull(Kerjasama::contact()['email']);
+        $this->get('/alur')->assertOk()->assertDontSee('mailto:', false);
     }
 }

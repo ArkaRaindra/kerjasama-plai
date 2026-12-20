@@ -8,6 +8,8 @@ use App\Filament\Resources\HalamanBiro\HalamanBiroResource;
 use App\Filament\Resources\Jabatans\JabatanResource;
 use App\Filament\Resources\Jabatans\Pages\CreateJabatan;
 use App\Filament\Resources\Jabatans\Pages\EditJabatan;
+use App\Filament\Resources\Kerjasamas\KerjasamaResource;
+use App\Filament\Resources\Mitras\MitraResource;
 use App\Filament\Resources\PengaturanSitus\PengaturanSitusResource;
 use App\Filament\Resources\Publikasi\PublikasiResource;
 use App\Filament\Resources\Stafs\Pages\CreateStaf;
@@ -21,6 +23,7 @@ use App\Models\Jabatan;
 use App\Models\Staf;
 use App\Models\UnitKerja;
 use App\Models\User;
+use Database\Seeders\KerjasamaContohSeeder;
 use Database\Seeders\KerjasamaOrganisasiDemoSeeder;
 use Database\Seeders\KerjasamaPortalSeeder;
 use Filament\Facades\Filament;
@@ -39,6 +42,7 @@ class KerjasamaOrganizationTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $this->seed(KerjasamaOrganisasiDemoSeeder::class);
         $this->seed(KerjasamaPortalSeeder::class);
+        $this->seed(KerjasamaContohSeeder::class);
         \App\Models\Publikasi::create(['portal_kerjasama' => true, 'jenis' => 'pengumuman', 'judul' => 'Publikasi Kerja Sama', 'slug' => 'pengujian-kerja-sama', 'isi' => 'Isi pengujian.', 'penulis' => 'Biro', 'tanggal' => today()]);
         $admin = User::factory()->create();
         $admin->forceFill(['is_admin' => true])->save();
@@ -47,7 +51,7 @@ class KerjasamaOrganizationTest extends TestCase
 
     public function test_add_and_edit_links_open_full_pages_for_all_content_resources(): void
     {
-        foreach ([PublikasiResource::class, FaqResource::class, DokumenBiroResource::class, HalamanBiroResource::class, PengaturanSitusResource::class, UnitKerjaResource::class, JabatanResource::class, StafResource::class] as $resource) {
+        foreach ([PublikasiResource::class, FaqResource::class, DokumenBiroResource::class, HalamanBiroResource::class, PengaturanSitusResource::class, UnitKerjaResource::class, JabatanResource::class, StafResource::class, MitraResource::class, KerjasamaResource::class] as $resource) {
             $pageClass = $resource::getPages()['index']->getPage();
             $model = $resource::getModel();
             $record = $resource::getEloquentQuery()->firstOrFail();
@@ -74,12 +78,19 @@ class KerjasamaOrganizationTest extends TestCase
         $this->assertSame('Petugas Pengujian', $position->fresh()->nama);
         $this->assertSame('Unit Pengujian', $unit->fresh()->nama);
         $this->assertSame('STAF-TEST', $staff->fresh()->kode);
-        $this->get('/profil/pejabat-staf')->assertOk()->assertSee('Petugas Pengujian')->assertSee('Nama belum dipublikasikan')->assertDontSee('Nama Staf Terbaru');
+        $pejabat = json_encode(\App\Content\Kerjasama::page('profil.pejabat-staf', false), JSON_UNESCAPED_UNICODE);
+        $this->assertStringContainsString('Petugas Pengujian', $pejabat);
+        $this->assertStringContainsString('Nama belum dipublikasikan', $pejabat);
+        $this->assertStringNotContainsString('Nama Staf Terbaru', $pejabat);
         Livewire::test(EditStaf::class, ['record' => $staff->id])->fillForm(['publikasikan_nama' => true])->call('save')->assertHasNoFormErrors();
-        $this->get('/profil/pejabat-staf')->assertSee('Nama Staf Terbaru');
-        $this->get('/profil/struktur-organisasi')->assertSee('Petugas Pengujian')->assertSee('Nama Staf Terbaru');
+        $pejabat = json_encode(\App\Content\Kerjasama::page('profil.pejabat-staf', false), JSON_UNESCAPED_UNICODE);
+        $this->assertStringContainsString('Nama Staf Terbaru', $pejabat);
+        $struktur = json_encode(\App\Content\Kerjasama::page('profil.struktur-organisasi', false), JSON_UNESCAPED_UNICODE);
+        $this->assertStringContainsString('Petugas Pengujian', $struktur);
+        $this->assertStringContainsString('Nama Staf Terbaru', $struktur);
         $unit->update(['aktif' => false]);
-        $this->get('/profil/pejabat-staf')->assertDontSee('Nama Staf Terbaru');
+        $pejabat = json_encode(\App\Content\Kerjasama::page('profil.pejabat-staf', false), JSON_UNESCAPED_UNICODE);
+        $this->assertStringNotContainsString('Nama Staf Terbaru', $pejabat);
     }
 
     public function test_assignment_changes_only_update_the_staff_foreign_key(): void
