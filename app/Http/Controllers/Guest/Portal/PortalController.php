@@ -3,9 +3,13 @@
 namespace App\Http\Controllers\Guest\Portal;
 
 use App\Content\Articles;
-use App\Content\Kerjasama;
+use App\Content\Kerjasama as KerjasamaContent;
 use App\Content\Navigation;
 use App\Http\Controllers\Controller;
+use App\Models\Kerjasama as KerjasamaModel;
+use App\Models\LuaranKerjasama;
+use App\Models\Mitra;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /** Renders the partnership portal and its published articles. */
@@ -18,6 +22,14 @@ class PortalController extends Controller
     {
         $definition = Navigation::find($section) ?? abort(404, 'Seksi tidak ditemukan.');
 
+        if ($section === 'mitra') {
+            return $this->mitraIndex(request(), $definition);
+        }
+
+        if ($section === 'project') {
+            return $this->projectIndex(request(), $definition);
+        }
+
         return view('Kerjasama.section', ['section' => $definition, 'meta' => $this->meta($definition['label'], $definition['summary'])]);
     }
 
@@ -28,7 +40,7 @@ class PortalController extends Controller
     {
         $definition = Navigation::find($section) ?? abort(404, 'Seksi tidak ditemukan.');
 
-        if ($content = Kerjasama::page($section.'.'.$slug)) {
+        if ($content = KerjasamaContent::page($section.'.'.$slug)) {
             return view('Kerjasama.page', [
                 'section' => $definition,
                 'page' => collect($definition['children'])->firstWhere('slug', $slug),
@@ -56,6 +68,138 @@ class PortalController extends Controller
                 $article['title'].' | Berita',
                 $article['excerpt'] ?? '',
             ),
+        ]);
+    }
+
+    private function mitraIndex(Request $request, array $definition): View
+    {
+        $kategori = $request->string('kategori')->toString() ?: null;
+        $cari = trim((string) $request->query('cari', ''));
+
+        $mitras = Mitra::query()->publik()
+            ->with(['kerjasamas' => fn ($query) => $query->publik()->with(['tahapans', 'luarans'])->orderByDesc('tanggal_mulai')->orderByDesc('id')])
+            ->when($kategori, fn ($query) => $query->where('kategori', $kategori))
+            ->when($cari !== '', fn ($query) => $query->where(function ($query) use ($cari): void {
+                $query->where('nama', 'like', '%'.$cari.'%')
+                    ->orWhere('wilayah', 'like', '%'.$cari.'%')
+                    ->orWhere('deskripsi', 'like', '%'.$cari.'%');
+            }))
+            ->orderBy('urutan')->orderBy('nama')
+            ->get();
+
+        $markers = $mitras->filter->hasCoordinates()
+            ->map(fn (Mitra $mitra): array => [
+                'name' => $mitra->nama,
+                'category' => $mitra->kategori,
+                'region' => $mitra->wilayah,
+                'lat' => $mitra->latitude,
+                'lng' => $mitra->longitude,
+                'url' => route('mitra.detail', $mitra->slug),
+            ])->values()->all();
+
+        return view('Kerjasama.mitra', [
+            'section' => $definition,
+            'mitras' => $mitras,
+            'markers' => $markers,
+            'totalMitra' => $mitras->count(),
+            'tanpaKoordinat' => $mitras->reject->hasCoordinates()->count(),
+            'kategori' => $kategori,
+            'kategoriOptions' => array_values(Mitra::KATEGORI),
+            'meta' => $this->meta($definition['label'], $definition['summary']),
+        ]);
+    }
+
+    public function mitraDetail(string $slug): View
+    {
+        $definition = Navigation::find('mitra') ?? abort(404, 'Seksi tidak ditemukan.');
+        $mitra = Mitra::query()->publik()
+            ->where('slug', $slug)
+            ->with(['kerjasamas' => fn ($query) => $query->publik()->with(['tahapans', 'luarans'])->orderByDesc('tanggal_mulai')->orderByDesc('id')])
+            ->firstOrFail();
+
+        return view('Kerjasama.mitra-detail', [
+            'section' => $definition,
+            'mitra' => $mitra,
+            'meta' => $this->meta($mitra->nama.' | Mitra Kerja Sama', $mitra->deskripsi ?: $definition['summary']),
+        ]);
+    }
+
+    private function projectIndex(Request $request, array $definition): View
+    {
+        $status = $request->string('status')->toString() ?: null;
+        if (! in_array($status, [KerjasamaModel::STATUS_BERJALAN, KerjasamaModel::STATUS_SELESAI], true)) {
+            $status = null;
+        }
+
+        $jenis = $request->string('jenis')->toString() ?: null;
+        if (! array_key_exists((string) $jenis, KerjasamaModel::JENIS)) {
+            $jenis = null;
+        }
+
+        $base = KerjasamaModel::query()->publik();
+        $bidangOptions = (clone $base)->whereNotNull('bidang')->where('bidang', '!=', '')
+            ->distinct()->orderBy('bidang')->pluck('bidang')->values()->all();
+        $bidang = $request->string('bidang')->toString() ?: null;
+        if (! in_array($bidang, $bidangOptions, true)) {
+            $bidang = null;
+        }
+
+        $cari = trim((string) $request->query('cari', ''));
+
+        $stats = [
+            'mitra' => Mitra::query()->publik()->count(),
+            'berjalan' => (clone $base)->where('status', KerjasamaModel::STATUS_BERJALAN)->count(),
+            'selesai' => (clone $base)->where('status', KerjasamaModel::STATUS_SELESAI)->count(),
+            'luaran' => LuaranKerjasama::query()->whereHas('kerjasama', fn ($query) => $query->publik())->count(),
+        ];
+
+        $kerjasamas = (clone $base)
+            ->with(['mitra', 'tahapans', 'luarans'])
+            ->when($status, fn ($query) => $query->where('status', $status))
+            ->when($jenis, fn ($query) => $query->where('jenis', $jenis))
+            ->when($bidang, fn ($query) => $query->where('bidang', $bidang))
+            ->when($cari !== '', fn ($query) => $query->where(function ($query) use ($cari): void {
+                $query->where('judul', 'like', '%'.$cari.'%')
+                    ->orWhere('ringkasan', 'like', '%'.$cari.'%')
+                    ->orWhere('bidang', 'like', '%'.$cari.'%')
+                    ->orWhereHas('mitra', fn ($mitra) => $mitra->where('nama', 'like', '%'.$cari.'%'));
+            }))
+            ->orderByDesc('tanggal_mulai')->orderByDesc('id')
+            ->get();
+
+        return view('Kerjasama.project', [
+            'section' => $definition,
+            'kerjasamas' => $kerjasamas,
+            'stats' => $stats,
+            'status' => $status,
+            'statusOptions' => [
+                ['value' => KerjasamaModel::STATUS_BERJALAN, 'label' => 'Berjalan'],
+                ['value' => KerjasamaModel::STATUS_SELESAI, 'label' => 'Selesai'],
+            ],
+            'jenis' => $jenis,
+            'jenisOptions' => collect(KerjasamaModel::JENIS)
+                ->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label])
+                ->values()->all(),
+            'bidang' => $bidang,
+            'bidangOptions' => collect($bidangOptions)
+                ->map(fn (string $item): array => ['value' => $item, 'label' => $item])
+                ->values()->all(),
+            'meta' => $this->meta($definition['label'], $definition['summary']),
+        ]);
+    }
+
+    public function projectDetail(string $slug): View
+    {
+        $definition = Navigation::find('project') ?? abort(404, 'Seksi tidak ditemukan.');
+        $kerjasama = KerjasamaModel::query()->publik()
+            ->where('slug', $slug)
+            ->with(['mitra', 'tahapans', 'luarans'])
+            ->firstOrFail();
+
+        return view('Kerjasama.project-detail', [
+            'section' => $definition,
+            'kerjasama' => $kerjasama,
+            'meta' => $this->meta($kerjasama->judul.' | Project', $kerjasama->ringkasan ?: $definition['summary']),
         ]);
     }
 

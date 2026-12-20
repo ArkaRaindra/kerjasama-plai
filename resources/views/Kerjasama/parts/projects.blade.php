@@ -1,5 +1,19 @@
-<div class="ks-grid ks-grid-three">
-    @foreach ([['scan', 'Otomasi Deteksi Kualitas Produksi Berbasis Computer Vision', 'Pemeriksaan visual produk dan pengujian model deteksi kualitas.'], ['chart-line', 'Sistem Prediksi Permintaan & Optimasi Rantai Pasok', 'Analisis pola permintaan untuk mendukung perencanaan operasional.'], ['school', 'Pelatihan AI Literasi & Peningkatan SDM Aparatur Daerah', 'Peningkatan pemahaman AI dan penerapannya dalam pekerjaan.']] as $project)
-    <x-portal.info-card :icon="$project[0]" :title="$project[1]" :text="$project[2]" eyebrow="Kolaborasi terapan" tone="navy" />
-    @endforeach
-</div>
+@php
+    $projects = \App\Models\Kerjasama::query()->publik()->with('mitra')
+        ->orderByDesc('tanggal_mulai')->orderByDesc('id')
+        ->when(isset($projectLimit), fn ($query) => $query->take($projectLimit))
+        ->get();
+@endphp
+@if ($projects->isEmpty())
+    <x-portal.empty-state title="Belum ada project yang dipublikasikan"
+        message="Implementasi, tahapan, dan luaran kerja sama akan ditampilkan setelah diverifikasi dan diterbitkan pengelola."
+        icon="briefcase" />
+@else
+    <div class="ks-grid ks-grid-three">
+        @foreach ($projects as $project)
+            <x-portal.info-card :icon="'briefcase'" :title="$project->judul" :text="$project->ringkasan"
+                :eyebrow="trim(($project->mitra?->nama ?? '').' · '.$project->statusLabel(), ' ·')"
+                :url="route('project.detail', $project->slug)" link-label="Lihat detail project" tone="navy" />
+        @endforeach
+    </div>
+@endif
