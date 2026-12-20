@@ -1,4 +1,5 @@
 import './bootstrap';
+import L from 'leaflet';
 
 function setupMobileMenu() {
     const mobileMenuButton = document.getElementById('mobile-menu-button');
@@ -64,9 +65,74 @@ window.toggleAccordion = function (faqId) {
     }
 };
 
+// Leaflet map for the partner directory. Markers use circle markers so no
+// external marker images are required; tiles load online, while the fallback
+// background keeps the map readable offline.
+function setupMitraMap() {
+    const container = document.getElementById('mitra-map');
+    const dataElement = document.getElementById('mitra-map-data');
+    if (!container || !dataElement) return;
+
+    let markers = [];
+    try {
+        markers = JSON.parse(dataElement.textContent || '[]');
+    } catch (e) {
+        markers = [];
+    }
+
+    const map = L.map(container, { scrollWheelZoom: false }).setView([-7.7956, 110.3695], 10);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
+    }).addTo(map);
+
+    const bounds = [];
+    markers.forEach((marker) => {
+        if (typeof marker.lat !== 'number' || typeof marker.lng !== 'number') return;
+        const point = L.circleMarker([marker.lat, marker.lng], {
+            radius: 8,
+            color: '#003049',
+            weight: 2,
+            fillColor: '#FFB630',
+            fillOpacity: 0.95,
+        }).addTo(map);
+
+        const popup = document.createElement('div');
+        const title = document.createElement('strong');
+        title.textContent = marker.name || 'Mitra';
+        popup.appendChild(title);
+
+        const meta = [marker.category, marker.region].filter(Boolean).join(' · ');
+        if (meta) {
+            const metaLine = document.createElement('div');
+            metaLine.textContent = meta;
+            popup.appendChild(metaLine);
+        }
+
+        if (marker.url) {
+            const link = document.createElement('a');
+            link.href = marker.url;
+            link.textContent = 'Lihat detail mitra';
+            link.style.display = 'inline-block';
+            link.style.marginTop = '6px';
+            popup.appendChild(link);
+        }
+
+        point.bindPopup(popup);
+        bounds.push([marker.lat, marker.lng]);
+    });
+
+    if (bounds.length > 1) {
+        map.fitBounds(bounds, { padding: [32, 32], maxZoom: 12 });
+    } else if (bounds.length === 1) {
+        map.setView(bounds[0], 13);
+    }
+}
+
 // DOM ready
 document.addEventListener('DOMContentLoaded', () => {
     setupMobileMenu();     // Tombol hamburger
     setupSmoothScroll();   // Smooth anchor scroll
+    setupMitraMap();       // Peta sebaran mitra
 
 });

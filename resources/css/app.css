@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 @import "@tabler/icons-webfont/dist/tabler-icons.min.css";
 @config "../../tailwind.config.js";
 
