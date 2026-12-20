@@ -16,7 +16,7 @@ class Publikasi extends Model
 
     public function scopePublished(Builder $query): Builder
     {
-        return $query->where('terbit', true)->whereDate('tanggal', '<=', today());
+        return $query->where('terbit', true)->where('contoh', false)->whereDate('tanggal', '<=', today());
     }
 
     public function toArticle(): array
