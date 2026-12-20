@@ -9,6 +9,7 @@
     <p>Pengajuan kemitraan Anda sudah tercatat. Simpan kode berikut untuk mengecek status sewaktu-waktu.</p>
     <p style="font-size: 20px; font-weight: bold; letter-spacing: 0.04em;">{{ $laporan->kode }}</p>
     <p>Saat mengecek status, masukkan kode ini bersama email {{ $laporan->email }}. Sistem akan mengirim OTP ke email tersebut untuk memastikan yang membuka pengajuan adalah pemohonnya.</p>
+    <p><strong>Bidang kolaborasi:</strong> {{ $laporan->kategoriLabel() }}</p>
     <p>Tim Biro Bisnis dan Kerja Sama akan meninjau pesan ini pada jam kerja.</p>
 </body>
 </html>

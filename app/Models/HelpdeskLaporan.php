@@ -18,6 +18,8 @@ class HelpdeskLaporan extends Model
 
     public const DITUTUP = 'ditutup';
 
+    public const KATEGORI_LAINNYA = 'Lain-lain';
+
     public const KATEGORI_KEMITRAAN = [
         'Pendidikan & Kurikulum Bersama',
         'Magang & Studi Independen',
@@ -28,6 +30,7 @@ class HelpdeskLaporan extends Model
         'Konsultasi & Layanan Laboratorium',
         'Inkubasi Startup',
         'Informasi Kemitraan Lainnya',
+        self::KATEGORI_LAINNYA,
     ];
 
     protected $fillable = [
@@ -35,6 +38,7 @@ class HelpdeskLaporan extends Model
         'nama',
         'email',
         'kategori',
+        'kategori_lainnya',
         'nim',
         'organisasi',
         'telepon',
@@ -59,6 +63,15 @@ class HelpdeskLaporan extends Model
     public function statusLabel(): string
     {
         return self::statusLabels()[$this->status] ?? $this->status;
+    }
+
+    public function kategoriLabel(): string
+    {
+        if ($this->kategori === self::KATEGORI_LAINNYA && filled($this->kategori_lainnya)) {
+            return self::KATEGORI_LAINNYA.': '.$this->kategori_lainnya;
+        }
+
+        return (string) $this->kategori;
     }
 
     public function statusTone(): string

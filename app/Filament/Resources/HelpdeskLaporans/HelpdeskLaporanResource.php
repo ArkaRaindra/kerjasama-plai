@@ -15,6 +15,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -70,7 +71,13 @@ class HelpdeskLaporanResource extends Resource
                     return array_combine($categories, $categories);
                 })
                 ->required()
+                ->live()
                 ->native(false),
+            TextInput::make('kategori_lainnya')
+                ->label('Bidang kolaborasi lainnya')
+                ->visible(fn (Get $get): bool => $get('kategori') === HelpdeskLaporan::KATEGORI_LAINNYA)
+                ->required(fn (Get $get): bool => $get('kategori') === HelpdeskLaporan::KATEGORI_LAINNYA)
+                ->maxLength(255),
             TextInput::make('nim')
                 ->label('Identitas pengajuan lama')
                 ->visible(fn (?HelpdeskLaporan $record) => filled($record?->nim))
@@ -118,6 +125,7 @@ class HelpdeskLaporanResource extends Resource
                 TextColumn::make('organisasi')->label('Organisasi')->searchable()->wrap(),
                 TextColumn::make('kategori')
                     ->label('Kategori')
+                    ->formatStateUsing(fn (HelpdeskLaporan $record): string => $record->kategoriLabel())
                     ->badge(),
                 TextColumn::make('status')
                     ->label('Status')

@@ -25,13 +25,14 @@ final class KerjasamaCms
         }
 
         return array_replace($contact, [
-            'email' => filled($settings->email) ? $settings->email : null,
+            'email' => filled($settings->email) ? $settings->email : $contact['email'],
+            'email_humas' => $contact['email_humas'],
             'phone' => $settings->telepon,
             'address' => $settings->alamat,
             'days' => $settings->hari_layanan ?: 'Jam layanan',
             'hours' => filled($settings->hari_layanan) ? substr($settings->jam_buka, 0, 5).'–'.substr($settings->jam_tutup, 0, 5).' WIB' : 'Menunggu publikasi sekretariat',
             'description' => $settings->deskripsi_footer,
-            'example' => $settings->email_contoh,
+            'example' => filled($settings->email) ? $settings->email_contoh : $contact['example'],
             'logo' => $settings->logo && Storage::disk('public')->exists($settings->logo) ? Storage::disk('public')->url($settings->logo) : $contact['logo'],
         ]);
     }

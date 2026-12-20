@@ -26,6 +26,7 @@ class HelpdeskController extends Controller
             'nama' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
             'kategori' => ['required', 'in:'.implode(',', HelpdeskLaporan::KATEGORI_KEMITRAAN)],
+            'kategori_lainnya' => ['nullable', 'string', 'max:255', 'required_if:kategori,'.HelpdeskLaporan::KATEGORI_LAINNYA],
             'organisasi' => ['required', 'string', 'max:255'],
             'telepon' => ['required', 'string', 'max:30', 'regex:/^[+0-9() .-]{6,30}$/'],
             'persetujuan' => ['accepted'],
@@ -36,6 +37,8 @@ class HelpdeskController extends Controller
             'email.email' => 'Masukkan email yang valid.',
             'kategori.required' => 'Pilih kategori kebutuhan.',
             'kategori.in' => 'Kategori tidak dikenali.',
+            'kategori_lainnya.required_if' => 'Tuliskan bidang kolaborasi lainnya bila memilih Lain-lain.',
+            'kategori_lainnya.max' => 'Bidang kolaborasi lainnya maksimal 255 karakter.',
             'pesan.required' => 'Pesan wajib diisi.',
             'organisasi.required' => 'Nama organisasi wajib diisi.',
             'telepon.required' => 'Nomor narahubung wajib diisi.',
@@ -57,6 +60,9 @@ class HelpdeskController extends Controller
             'nama' => $data['nama'],
             'email' => $data['email'],
             'kategori' => $data['kategori'],
+            'kategori_lainnya' => $data['kategori'] === HelpdeskLaporan::KATEGORI_LAINNYA
+                ? ($data['kategori_lainnya'] ?? null)
+                : null,
             'pesan' => $data['pesan'],
             'status' => HelpdeskLaporan::BARU,
             'organisasi' => $data['organisasi'],
