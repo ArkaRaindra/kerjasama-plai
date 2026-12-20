@@ -218,6 +218,21 @@ class KerjasamaDataTest extends TestCase
         $this->assertStringContainsString('group relative flex items-center', $header);
     }
 
+    public function test_map_stays_below_sticky_header_and_sections_follow_light_and_dark_theme(): void
+    {
+        $layoutCss = (string) file_get_contents(public_path('assets/css/kerjasama.css'));
+        $this->assertMatchesRegularExpression('/\.ks-mitra-map\s*\{[^}]*position:\s*relative[^}]*z-index:\s*0[^}]*isolation:\s*isolate/s', $layoutCss);
+
+        $portalCss = (string) file_get_contents(public_path('assets/css/portal.css'));
+        $this->assertStringContainsString('background: var(--biro-muted);', $portalCss);
+        $this->assertStringContainsString('.dark .home-quote', $portalCss);
+
+        $footer = (string) file_get_contents(resource_path('views/Portal/parts/footer.blade.php'));
+        $this->assertStringContainsString('bg-white pt-16 dark:bg-[#003049]', $footer);
+        $this->assertStringContainsString('dark:bg-[#00283C]', $footer);
+        $this->assertStringContainsString('dark:text-white/75', $footer);
+    }
+
     public function test_leaflet_is_bundled_through_npm_and_vite_not_loaded_from_a_cdn(): void
     {
         $package = json_decode((string) file_get_contents(base_path('package.json')), true);

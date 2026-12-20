@@ -67,11 +67,14 @@
 .hero-photo figcaption strong  { display: block; font-size: 13px; line-height: 1.5; }
 .hero-photo figcaption small  { display: block; margin-top: 3px; font-size: 10px; line-height: 1.5; color: var(--biro-ink); }
 .hero-photo .biro-icon-tile  { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 12px; background: #F8E7E4; color: #A82B1B; font-size: 22px; }
-.home-quote  { padding: 36px 0; background: #003049; color: #ECA328; text-align: center; }
-.home-quote>i  { font-size: 32px; }
-.home-quote blockquote  { margin: 8px auto 20px; max-width: 960px; font-size: 30px; line-height: 1.45; font-weight: 800; text-transform: uppercase; }
+.home-quote  { padding: 36px 0; background: var(--biro-muted); color: var(--biro-gold); text-align: center; }
+.home-quote>i  { color: var(--biro-gold); font-size: 32px; }
+.home-quote blockquote  { margin: 8px auto 20px; max-width: 960px; color: var(--biro-navy); font-size: 30px; line-height: 1.45; font-weight: 800; text-transform: uppercase; }
 .quote-rule  { display: block; width: 80px; height: 3px; margin: 0 auto 20px; background: #A82B1B; border-radius: 3px; }
-.home-quote p  { color: #C2C7CC; font-size: 12px; line-height: 1.8; letter-spacing: .1em; text-transform: uppercase; }
+.home-quote p  { color: var(--biro-ink); font-size: 12px; line-height: 1.8; letter-spacing: .1em; text-transform: uppercase; }
+.dark .home-quote  { background: #003049; }
+.dark .home-quote blockquote  { color: #ECA328; }
+.dark .home-quote p  { color: #C2C7CC; }
 .home-section  { padding: 40px 0; background: var(--biro-paper); }
 .home-muted  { background: var(--biro-muted); }
 .home-mandate-layout  { display: grid; grid-template-columns: .7fr minmax(0,1fr); gap: 32px;

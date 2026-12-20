@@ -129,7 +129,7 @@
 
 /* Partner map: Leaflet is bundled with Vite; the subtle grid keeps the area
    usable when map tiles cannot be fetched offline. */
-.ks-mitra-map { width: 100%; height: 420px; border: 1px solid var(--biro-line); border-radius: 18px; overflow: hidden; background-color: var(--biro-muted); background-image: linear-gradient(var(--biro-line) 1px, transparent 1px), linear-gradient(90deg, var(--biro-line) 1px, transparent 1px); background-size: 32px 32px; }
+.ks-mitra-map { position: relative; z-index: 0; isolation: isolate; width: 100%; height: 420px; border: 1px solid var(--biro-line); border-radius: 18px; overflow: hidden; background-color: var(--biro-muted); background-image: linear-gradient(var(--biro-line) 1px, transparent 1px), linear-gradient(90deg, var(--biro-line) 1px, transparent 1px); background-size: 32px 32px; }
 .ks-mitra-map .leaflet-container { background: transparent; font-family: inherit; }
 .ks-map-note { margin-top: 12px; color: var(--biro-ink); font-size: 12px; line-height: 1.7; }
 @media (max-width: 640px) {

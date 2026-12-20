@@ -116,7 +116,7 @@ class KerjasamaAdminTest extends TestCase
             'email' => 'sekretariat@example.org', 'email_contoh' => false, 'hari_layanan' => 'Senin–Jumat', 'jam_buka' => '08:30', 'jam_tutup' => '16:30',
         ])->call('save')->assertHasNoFormErrors();
         $this->assertDatabaseHas('pengaturan_situses', ['email' => 'sekretariat@example.org']);
-        $this->get('/')->assertSee('mailto:sekretariat@example.org', false)->assertSee('border-t-4 border-[#ECA328] bg-[#003049] pt-16', false);
+        $this->get('/')->assertSee('mailto:sekretariat@example.org', false)->assertSee('border-t-4 border-[#ECA328] bg-white pt-16 dark:bg-[#003049]', false);
         $this->get('/alur/pengajuan')->assertSee('Inisiasi Diskusi Kolaborasi')->assertSee('sekretariat@example.org');
         $this->get('/alur')->assertSee('Email Biro Kerja Sama')->assertSee('sekretariat@example.org');
     }
